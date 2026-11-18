@@ -192,6 +192,8 @@
     $('hf-q').onkeydown = function (e) { e = e || window.event; if (e.keyCode === 13) { hfSearch(); return false; } return true; };
     $('more').onclick = function () { st.limit += PAGE; drawGallery(); };
     $('refresh').onclick = refreshGallery;
+    $('gimport').onclick = function () { $('gimport-file').click(); };
+    $('gimport-file').onchange = function () { var f = this.files; importImages(f); this.value = ''; };
     $('gf-all').onclick = function () { setGalleryFilter('all'); };
     $('gf-images').onclick = function () { setGalleryFilter('images'); };
     $('gf-videos').onclick = function () { setGalleryFilter('videos'); };

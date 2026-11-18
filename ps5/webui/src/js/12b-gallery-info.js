@@ -30,6 +30,9 @@
 
   function baseName(path) { return String(path || '').split('/').pop(); }
 
+  // A LoRA's name without its extension: images from other tools name it "skin" or "skin.safetensors".
+  function loraStem(name) { return String(name || '').replace(/\.(safetensors|gguf|ckpt|pt)$/i, ''); }
+
   // The model file of a request: the diffusion model (FLUX, Wan, Z-Image), else the checkpoint.
   function infoModel(j) {
     var m = j.models || {};
@@ -199,7 +202,7 @@
     for (var i = 0; i < ls.length; i++) {
       if (ls[i].is_high_noise) continue;
       var path = '';
-      for (var k = 0; k < (loraList || []).length; k++) if (baseName(loraList[k].path) === ls[i].name) path = loraList[k].path;
+      for (var k = 0; k < (loraList || []).length; k++) if (loraStem(baseName(loraList[k].path)) === loraStem(ls[i].name)) path = loraList[k].path;
       if (path) loras.push({ path: path, m: Number(ls[i].multiplier) || 0 }); else missing.push(ls[i].name);
     }
     // Ref Boost and Ref Strength of a Krea2 edit. Ref Strength goes back to 0 for an image that

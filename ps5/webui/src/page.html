@@ -717,6 +717,8 @@
 <section class="gal" id="view-gallery" style="display:none">
   <div class="galbar">
     <h2>Gallery</h2>
+    <button type="button" id="gimport" title="Images made elsewhere (tensor.art, A1111, ComfyUI): their prompt and settings are read from the file" style="margin-right:0.5rem">Add images</button>
+    <input type="file" id="gimport-file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple style="display:none">
     <button type="button" id="refresh">Refresh</button>
   </div>
   <div class="mseg gfilter" id="gfilter" role="group" aria-label="Show" style="display:none">
@@ -864,6 +866,7 @@
 @@include js/12b-gallery-info.js
 @@include js/12c-viewer-zoom.js
 @@include js/12d-gallery-labels.js
+@@include js/12e-gallery-import.js
 @@include js/13-models.js
 @@include js/14-presets.js
 @@include js/15-downloads.js
