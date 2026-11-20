@@ -72,8 +72,13 @@
   }
 
   // The models that edit by the prompt, with the start image as a reference (their engine takes
-  // ref_images): FLUX.2, FLUX.3 Klein, Krea2 and Qwen Image Edit.
-  function refCapable() { return /^FLUX\.[23]|^Krea2|^Qwen Image/.test(loadedFamily()); }
+  // ref_images): FLUX.2, FLUX.3 Klein, Krea2, Qwen Image Edit and FLUX.1 Kontext (a FLUX.1 by its
+  // tensors, told apart by its name).
+  function refCapable() { return /^FLUX\.[23]|^Krea2|^Qwen Image/.test(loadedFamily()) || loadedKontext(); }
+  function loadedKontext() {
+    var d = st.mdl, m = d && d.loaded ? findModel(d.loaded) : null;
+    return !!m && /kontext/i.test([m.id, m.name, m.model_file].concat(m.files || []).join(' '));
+  }
   function refEdit() { return !!st.init && refCapable() && $('init-ref').checked; }
   // A Krea2 edit by the prompt can take a mask too: only the painted part is edited, the rest
   // of the photo stays as it is (the edit starts from the photo, see imageBody).
