@@ -1,0 +1,38 @@
+diff --git a/examples/server/gallery.cpp b/examples/server/gallery.cpp
+index fe7f295..e2eb536 100644
+--- a/examples/server/gallery.cpp
++++ b/examples/server/gallery.cpp
+@@ -150,6 +150,20 @@ static bool write_thumbnail(const fs::path& dir, const std::string& name, const
+     return !jpeg.empty() && write_whole(thumbs_dir(dir) / (name + ".jpg"), jpeg.data(), jpeg.size());
+ }
+ 
++// An image as a PNG in .thumbs (nothing for an empty one).
++static void write_side_image(const fs::path& dir, const std::string& file, const sd_image_t& image) {
++    if (image.data == nullptr || image.width == 0 || image.height == 0) {
++        return;
++    }
++    const std::vector<uint8_t> png = encode_image_to_vector(EncodedImageFormat::PNG, image.data, image.width, image.height,
++                                                            image.channel, "");
++    std::error_code ec;
++    fs::create_directories(thumbs_dir(dir), ec);
++    if (png.empty() || !write_whole(thumbs_dir(dir) / fs::u8path(file), png.data(), png.size())) {
++        LOG_WARN("could not write %s", file.c_str());
++    }
++}
++
+ // Add the loaded preset, the application's build and elapsed time to a copy of the result's generation-info JSON.
+ static std::string with_preset(const std::string& generation_info) {
+     std::string name        = preset_name_now();
+@@ -234,6 +248,12 @@ std::vector<std::string> save_output_images(const SDSvrParams& svr_params,
+         if (!write_thumbnail(dir, name, image.data, (int)image.width, (int)image.height, (int)image.channel)) {
+             LOG_WARN("could not write the thumbnail of %s", name.c_str());
+         }
++        // An edit's reference image (and its red mask): .thumbs/<name>.ref.png and .mask.png, so
++        // the image can be made again from the same photo (Machete's TV, X on a gallery image).
++        if (gen_params != nullptr && !gen_params->ref_images.empty()) {
++            write_side_image(dir, name + ".ref.png", gen_params->ref_images[0].get());
++            write_side_image(dir, name + ".mask.png", gen_params->mask_image.get());
++        }
+         saved.push_back(path.u8string());
+     }
+     return saved;

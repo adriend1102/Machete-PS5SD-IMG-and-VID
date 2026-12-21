@@ -2894,6 +2894,8 @@ extern "C" int sd_app_request(const char * method, const char * path, const char
             // and what the server keeps for it: the thumbnail, a video's parameters
             ::unlink((std::string(kOutputs) + "/.thumbs/" + name + ".jpg").c_str());
             ::unlink((std::string(kOutputs) + "/.thumbs/" + name + ".txt").c_str());
+            ::unlink((std::string(kOutputs) + "/.thumbs/" + name + ".ref.png").c_str());
+            ::unlink((std::string(kOutputs) + "/.thumbs/" + name + ".mask.png").c_str());
             g_labels.remove(name);
             out    = "{\"deleted\": \"" + name + "\"}";
             status = 200;

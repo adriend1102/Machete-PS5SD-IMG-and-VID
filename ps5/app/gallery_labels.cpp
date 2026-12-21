@@ -209,7 +209,7 @@ bool keep_temporary(const std::string & outputs_dir, const std::string & file, s
         error = "could not rename " + file + ": " + ec.message();
         return false;
     }
-    for (const char * ext : { ".jpg", ".txt" }) {
+    for (const char * ext : { ".jpg", ".txt", ".ref.png", ".mask.png" }) {
         std::error_code e;
         const fs::path  from = dir / ".thumbs" / fs::u8path(file + ext);
         if (fs::exists(from, e)) {
@@ -236,6 +236,8 @@ int drop_temporary(const std::string & outputs_dir) {
         }
         fs::remove(dir / ".thumbs" / fs::u8path(p.filename().u8string() + ".jpg"), e);
         fs::remove(dir / ".thumbs" / fs::u8path(p.filename().u8string() + ".txt"), e);
+        fs::remove(dir / ".thumbs" / fs::u8path(p.filename().u8string() + ".ref.png"), e);
+        fs::remove(dir / ".thumbs" / fs::u8path(p.filename().u8string() + ".mask.png"), e);
     }
     return n;
 }
