@@ -47,6 +47,21 @@ std::string resolve_usb_base(const std::string & mount) {
     return machete.u8string();
 }
 
+// The saved drive's number can change between starts when several drives are plugged in: the
+// MacheteAI folder (else a legacy PS5SD one) that is there on another drive, or "" if none is.
+std::string find_usb_base() {
+    std::error_code ec;
+    for (const char * name : { "MacheteAI", "PS5SD" }) {
+        for (int i = 0; i < 8; ++i) {
+            const std::string usb_mount = "/mnt/usb" + std::to_string(i);
+            if (is_real_usb_mount(usb_mount) && fs::is_directory(fs::u8path(usb_mount) / name, ec)) {
+                return (fs::u8path(usb_mount) / name).u8string();
+            }
+        }
+    }
+    return std::string();
+}
+
 }  // namespace
 
 StorageManager & StorageManager::instance() {
@@ -76,13 +91,17 @@ void StorageManager::init(const std::string & custom_data_dir) {
             const nlohmann::json j = nlohmann::json::parse(ss.str(), nullptr, false);
             if (j.is_object() && j.value("usb_storage_enabled", false)) {
                 const std::string saved_mount = j.value("usb_mount", std::string());
-                if (is_real_usb_mount(saved_mount)) {
-                    // Only a folder that is there: with several drives, the numbers can change
-                    // between starts, and another drive should not get an empty folder.
-                    std::error_code   ec;
-                    const std::string saved = resolve_usb_base(saved_mount);
-                    if (fs::is_directory(fs::u8path(saved), ec)) {
-                        base_dir_ = saved;
+                // Only a folder that is there: with several drives, the numbers can change
+                // between starts, and another drive should not get an empty folder. When the
+                // saved drive has none, the same folder on another drive is used.
+                std::error_code   ec;
+                const std::string saved = is_real_usb_mount(saved_mount) ? resolve_usb_base(saved_mount) : "";
+                if (!saved.empty() && fs::is_directory(fs::u8path(saved), ec)) {
+                    base_dir_ = saved;
+                } else {
+                    const std::string found = find_usb_base();
+                    if (!found.empty()) {
+                        base_dir_ = found;
                     }
                 }
             }
