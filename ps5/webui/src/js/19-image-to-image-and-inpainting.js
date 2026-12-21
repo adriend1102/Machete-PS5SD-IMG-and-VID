@@ -398,6 +398,8 @@
 
     var newC = canvasOf(newW, newH);
     var ctxC = newC.getContext('2d');
+    ctxC.fillStyle = '#808080';
+    ctxC.fillRect(0, 0, newW, newH);
     ctxC.drawImage(i.canvas, offX, offY);
 
     var newM = canvasOf(newW, newH);
@@ -425,11 +427,13 @@
     var f = fitArea(newW, newH, st.preset ? st.preset.w * st.preset.h : 1024 * 1024);
     $('w').value = f.w;
     $('h').value = f.h;
+    if ($('init-crop')) $('init-crop').checked = false;
     markPreset();
     persist();
     drawInit();
     toast('Canvas expanded ' + dir + ' by ' + Math.round(pct * 100) + '%. Outer margins are masked for AI outpainting.');
   }
+  window.outpaintCanvas = outpaintCanvas;
 
   // ---- the request and putting the result back
   // The box around the painted part of the mask, or null.

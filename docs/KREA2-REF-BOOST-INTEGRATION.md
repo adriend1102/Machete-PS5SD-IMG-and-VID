@@ -168,3 +168,17 @@ plain boost. Without the key the whole reference is boosted, as before. In the
 web UI the green layer of the mask editor ("Paint the face (Ref Boost)") is
 painted on the start image, which is the reference, and goes out on the
 16-pixel token grid of the size made.
+
+## 2026-12-21: on top of Machete v1.2.5
+
+`v1.2.5` merged; the engine stays at `290148d` with the whole patch series. Where both
+versions did the same thing:
+
+- Storage: the choice is kept in the console's `settings.json` and the USB drive is checked
+  as in v1.2.5; a change relaunches PS5SD as before. `/data/homebrew/PS5SD-storage.txt` is
+  moved to `settings.json` once. On a USB drive `MacheteAI` comes before an old `PS5SD`, and
+  a start never creates the folder on a drive that lacks it.
+- TV gallery: every creation, thumbnails only near the selection, videos with their own
+  thumbnail, newest first by date. PNG prompts: the newest 64 at the start, the others when
+  they are selected.
+- Cross and R2 on the TV: v1.2.5's (the loaded model's own defaults).
